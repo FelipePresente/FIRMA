@@ -13,43 +13,42 @@ import com.auth0.jwt.exceptions.JWTVerificationException;
 
 import firma.user.User;
 
-@Service 
+@Service
 public class TokenService {
-    
-    @Value("${api.security.token.secret}")
-    private String secret;
 
-    @Value("${api.security.token.issuer}")
-    private String issuer;
+	@Value("${api.security.token.secret}")
+	private String secret;
 
-    @Value("${api.security.token.expiration-days}")
-    private Long expirationDays;
+	@Value("${api.security.token.issuer}")
+	private String issuer;
 
-    public String generateToken(User user) {
-        try {
-            Algorithm algorithm = Algorithm.HMAC256(secret);
+	@Value("${api.security.token.expiration-days}")
+	private Long expirationDays;
 
-            return JWT.create()
-                    .withIssuer(issuer)
-                    .withSubject(user.getId().toString())
-                    .withExpiresAt(Instant.now().plus(Duration.ofDays(expirationDays)))
-                    .sign(algorithm);
-        } catch (JWTCreationException exception) {
-            throw new RuntimeException("Error trying to generate JWT token", exception);
-        }
-    }
+	public String generateToken(User user) {
+		try {
+			Algorithm algorithm = Algorithm.HMAC256(secret);
 
-    public String validateToken(String token) {
-        try {
-            Algorithm algorithm = Algorithm.HMAC256(secret);
+			return JWT.create()
+				.withIssuer(issuer)
+				.withSubject(user.getId().toString())
+				.withExpiresAt(Instant.now().plus(Duration.ofDays(expirationDays)))
+				.sign(algorithm);
+		}
+		catch (JWTCreationException exception) {
+			throw new RuntimeException("Error trying to generate JWT token", exception);
+		}
+	}
 
-            return JWT.require(algorithm)
-                    .withIssuer(issuer)
-                    .build()
-                    .verify(token)
-                    .getSubject();
-        } catch (JWTVerificationException exception) {
-            return null;
-        }
-    }
+	public String validateToken(String token) {
+		try {
+			Algorithm algorithm = Algorithm.HMAC256(secret);
+
+			return JWT.require(algorithm).withIssuer(issuer).build().verify(token).getSubject();
+		}
+		catch (JWTVerificationException exception) {
+			return null;
+		}
+	}
+
 }

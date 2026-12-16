@@ -10,18 +10,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("auth")
 public class AuthController {
-    private final CookieService cookieService;
 
-    public AuthController(CookieService cookieService) {
-        this.cookieService = cookieService;
-    }
+	private final CookieService cookieService;
 
-    @PostMapping("/logout")
-    public ResponseEntity<Void> logout() {
-        ResponseCookie jwtCookie = cookieService.deleteCookie();
+	public AuthController(CookieService cookieService) {
+		this.cookieService = cookieService;
+	}
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
-                .build();
-    }
+	@PostMapping("/logout")
+	public ResponseEntity<Void> logout() {
+		ResponseCookie jwtCookie = cookieService.deleteCookie();
+
+		return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, jwtCookie.toString()).build();
+	}
+
 }

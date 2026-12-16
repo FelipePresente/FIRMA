@@ -22,24 +22,25 @@ import lombok.Setter;
 @Getter
 @NoArgsConstructor
 public class Role {
-    
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(nullable = false, columnDefinition = "CHAR(36)")
-    private UUID id;
 
-    @Column(nullable = false, length = 30)
-    private String name;
+	@Id
+	@GeneratedValue(strategy = GenerationType.UUID)
+	@Column(nullable = false, columnDefinition = "CHAR(36)")
+	private UUID id;
 
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
-    Instant createdAt;
+	@Column(nullable = false, length = 30)
+	private String name;
 
-    @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false)
-    Instant updatedAt;
+	@CreationTimestamp
+	@Column(name = "created_at", nullable = false, updatable = false)
+	Instant createdAt;
 
-    public Role(String name) {
-        this.name = name;
-    }
+	@UpdateTimestamp
+	@Column(name = "updated_at", nullable = false)
+	Instant updatedAt;
+
+	public Role(String name) {
+		this.name = name;
+	}
+
 }

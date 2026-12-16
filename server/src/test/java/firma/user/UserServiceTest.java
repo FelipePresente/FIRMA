@@ -32,78 +32,79 @@ import firma.user.dto.UserSignUpDTO;
 
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
-    
-    @Mock
-    private UserRepository userRepository;
-    
-    @Mock
-    private RoleRepository roleRepository;
 
-    @Mock
-    private PasswordEncoder passwordEncoder;
+	@Mock
+	private UserRepository userRepository;
 
-    @Mock
-    private TokenService tokenService;
-    
-    @InjectMocks
-    private UserService userService;
+	@Mock
+	private RoleRepository roleRepository;
 
-    @BeforeEach
-    void setUp() {
-        ReflectionTestUtils.setField(userService, "defaultRoleName", "user");
-    }
+	@Mock
+	private PasswordEncoder passwordEncoder;
 
-    @Test
-    @DisplayName("findAll should return empty list when no users")
-    void findAllShouldReturnEmptyListWhenNoUsers() {
-        when(userRepository.findAll()).thenReturn(List.of());
+	@Mock
+	private TokenService tokenService;
 
-        List<UserResponseDTO> users = userService.findAll();
-        assertThat(users).isNotNull();
-        assertThat(users).isEmpty();
-    }
+	@InjectMocks
+	private UserService userService;
 
-    @Test
-    @DisplayName("findAll should map user fields correctly when user exists")
-    void findAllShouldMapUserFieldsCorrectlyWhenUserExists() {
-        User user = new User("username123", "password123");
-        Role role = new Role("user");
-        user.setRole(role);
+	@BeforeEach
+	void setUp() {
+		ReflectionTestUtils.setField(userService, "defaultRoleName", "user");
+	}
 
-        when(userRepository.findAll()).thenReturn(List.of(user));
+	@Test
+	@DisplayName("findAll should return empty list when no users")
+	void findAllShouldReturnEmptyListWhenNoUsers() {
+		when(userRepository.findAll()).thenReturn(List.of());
 
-        List<UserResponseDTO> users = userService.findAll();
-        assertThat(users.size()).isEqualTo(1);
-        assertThat(users.get(0).username()).isEqualTo("username123");
-    }
+		List<UserResponseDTO> users = userService.findAll();
+		assertThat(users).isNotNull();
+		assertThat(users).isEmpty();
+	}
 
-    @Test
-    @DisplayName("create should return created user token when username is available")
-    void createShouldReturnCreatedUserTokenWhenUsernameIsAvailable() {
-        UserSignUpDTO data = new UserSignUpDTO("username123", "rawPassword");
-        Role role = new Role("user");
+	@Test
+	@DisplayName("findAll should map user fields correctly when user exists")
+	void findAllShouldMapUserFieldsCorrectlyWhenUserExists() {
+		User user = new User("username123", "password123");
+		Role role = new Role("user");
+		user.setRole(role);
 
-        when(userRepository.existsByUsername(data.username())).thenReturn(false);
-        when(passwordEncoder.encode("rawPassword")).thenReturn("encodedPassword");
-        when(roleRepository.findByName("user")).thenReturn(Optional.of(role));
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(tokenService.generateToken(any(User.class))).thenReturn("jwtToken");
+		when(userRepository.findAll()).thenReturn(List.of(user));
 
-        String token = userService.create(data);
-        assertThat(token).isEqualTo("jwtToken");
-        verify(passwordEncoder).encode("rawPassword");
-    }
+		List<UserResponseDTO> users = userService.findAll();
+		assertThat(users.size()).isEqualTo(1);
+		assertThat(users.get(0).username()).isEqualTo("username123");
+	}
 
-    @Test
-    @DisplayName("create should return conflict exception when username is not available")
-    void createShouldReturnConflictExceptionWhenUsernameIsNotAvailable() {
-        UserSignUpDTO data = new UserSignUpDTO("username123", "password123");
+	@Test
+	@DisplayName("create should return created user token when username is available")
+	void createShouldReturnCreatedUserTokenWhenUsernameIsAvailable() {
+		UserSignUpDTO data = new UserSignUpDTO("username123", "rawPassword");
+		Role role = new Role("user");
 
-        when(userRepository.existsByUsername(data.username())).thenReturn(true);
+		when(userRepository.existsByUsername(data.username())).thenReturn(false);
+		when(passwordEncoder.encode("rawPassword")).thenReturn("encodedPassword");
+		when(roleRepository.findByName("user")).thenReturn(Optional.of(role));
+		when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		when(tokenService.generateToken(any(User.class))).thenReturn("jwtToken");
 
-        assertThrows(ConflictException.class, () -> userService.create(data));
+		String token = userService.create(data);
+		assertThat(token).isEqualTo("jwtToken");
+		verify(passwordEncoder).encode("rawPassword");
+	}
 
-        verify(passwordEncoder, never()).encode(any());
-        verify(userRepository, never()).save(any());
-    }
+	@Test
+	@DisplayName("create should return conflict exception when username is not available")
+	void createShouldReturnConflictExceptionWhenUsernameIsNotAvailable() {
+		UserSignUpDTO data = new UserSignUpDTO("username123", "password123");
+
+		when(userRepository.existsByUsername(data.username())).thenReturn(true);
+
+		assertThrows(ConflictException.class, () -> userService.create(data));
+
+		verify(passwordEncoder, never()).encode(any());
+		verify(userRepository, never()).save(any());
+	}
+
 }

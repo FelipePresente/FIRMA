@@ -19,27 +19,28 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("users")
 public class UserController {
-    private final UserService userService;
-    private final CookieService cookieService;
 
-    public UserController(UserService userService, CookieService cookieService) {
-        this.userService = userService;
-        this.cookieService = cookieService;
-    }
+	private final UserService userService;
 
-    @GetMapping
-    // Requires admin role (will be added)
-    public List<UserResponseDTO> findAll() {
-        return userService.findAll();
-    }
+	private final CookieService cookieService;
 
-    @PostMapping
-    public ResponseEntity<Void> create(@Valid @RequestBody UserSignUpDTO data) {
-        String token = userService.create(data);
-        ResponseCookie jwtCookie = cookieService.generateCookie(token);
+	public UserController(UserService userService, CookieService cookieService) {
+		this.userService = userService;
+		this.cookieService = cookieService;
+	}
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
-                .build();
-    }
+	@GetMapping
+	// Requires admin role (will be added)
+	public List<UserResponseDTO> findAll() {
+		return userService.findAll();
+	}
+
+	@PostMapping
+	public ResponseEntity<Void> create(@Valid @RequestBody UserSignUpDTO data) {
+		String token = userService.create(data);
+		ResponseCookie jwtCookie = cookieService.generateCookie(token);
+
+		return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, jwtCookie.toString()).build();
+	}
+
 }

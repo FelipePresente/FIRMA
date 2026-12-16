@@ -16,44 +16,48 @@ import firma.user.dto.UserSignUpDTO;
 
 @Service
 public class UserService {
-    private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
-    private final TokenService tokenService;
-    private final PasswordEncoder passwordEncoder;
 
-    @Value("${app.roles.default}")
-    private String defaultRoleName;
+	private final UserRepository userRepository;
 
-    public UserService(UserRepository userRepository, RoleRepository roleRepository, TokenService tokenService, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.roleRepository = roleRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.tokenService = tokenService;
-    }
+	private final RoleRepository roleRepository;
 
-    public List<UserResponseDTO> findAll() {
-        List<User> users = userRepository.findAll();
+	private final TokenService tokenService;
 
-        return users.stream()
-                .map(UserResponseDTO::fromEntity)
-                .toList();
-    }
+	private final PasswordEncoder passwordEncoder;
 
-    public String create(UserSignUpDTO data) {
-        if (userRepository.existsByUsername(data.username())) {
-            throw new ConflictException("Username already exists");
-        }
+	@Value("${app.roles.default}")
+	private String defaultRoleName;
 
-        String encryptedPassword = passwordEncoder.encode(data.password());
+	public UserService(UserRepository userRepository, RoleRepository roleRepository, TokenService tokenService,
+			PasswordEncoder passwordEncoder) {
+		this.userRepository = userRepository;
+		this.roleRepository = roleRepository;
+		this.passwordEncoder = passwordEncoder;
+		this.tokenService = tokenService;
+	}
 
-        User user = new User(data.username(), encryptedPassword);
+	public List<UserResponseDTO> findAll() {
+		List<User> users = userRepository.findAll();
 
-        Role role = roleRepository.findByName(defaultRoleName)
-                .orElseThrow(() -> new ResourceNotFoundException("Role 'user' not found"));
+		return users.stream().map(UserResponseDTO::fromEntity).toList();
+	}
 
-        user.setRole(role);
+	public String create(UserSignUpDTO data) {
+		if (userRepository.existsByUsername(data.username())) {
+			throw new ConflictException("Username already exists");
+		}
 
-        User createdUser = userRepository.save(user);
-        return tokenService.generateToken(createdUser);
-    }
+		String encryptedPassword = passwordEncoder.encode(data.password());
+
+		User user = new User(data.username(), encryptedPassword);
+
+		Role role = roleRepository.findByName(defaultRoleName)
+			.orElseThrow(() -> new ResourceNotFoundException("Role 'user' not found"));
+
+		user.setRole(role);
+
+		User createdUser = userRepository.save(user);
+		return tokenService.generateToken(createdUser);
+	}
+
 }

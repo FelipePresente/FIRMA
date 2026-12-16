@@ -26,31 +26,33 @@ import lombok.Setter;
 @Getter
 @NoArgsConstructor
 public class User {
-    
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(nullable = false,columnDefinition = "CHAR(36)")
-    private UUID id;
 
-    @Column(nullable = false, unique = true, length = 16)
-    private String username;
+	@Id
+	@GeneratedValue(strategy = GenerationType.UUID)
+	@Column(nullable = false, columnDefinition = "CHAR(36)")
+	private UUID id;
 
-    @Column(nullable = false, length = 64)
-    private String password;
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "role_id", nullable = false)
-    private Role role;
+	@Column(nullable = false, unique = true, length = 16)
+	private String username;
 
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+	@Column(nullable = false, length = 64)
+	private String password;
 
-    @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false)
-    private Instant updatedAt;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "role_id", nullable = false)
+	private Role role;
 
-    public User(String username, String password) {
-        this.username = username;
-        this.password = password;
-    }
+	@CreationTimestamp
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private Instant createdAt;
+
+	@UpdateTimestamp
+	@Column(name = "updated_at", nullable = false)
+	private Instant updatedAt;
+
+	public User(String username, String password) {
+		this.username = username;
+		this.password = password;
+	}
+
 }
