@@ -1,10 +1,7 @@
 package firma.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -25,6 +22,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import firma.auth.TokenService;
 import firma.exception.ConflictException;
+import firma.exception.ResourceNotFoundException;
 import firma.role.Role;
 import firma.role.RoleRepository;
 import firma.user.dto.UserResponseDTO;
@@ -92,6 +90,17 @@ public class UserServiceTest {
 		String token = userService.create(data);
 		assertThat(token).isEqualTo("jwtToken");
 		verify(passwordEncoder).encode("rawPassword");
+	}
+
+	@Test
+	@DisplayName("create should return not found exception when default role is not available")
+	void createShouldReturnNotFoundExceptionWhenDefaultRoleIsNotAvailable() {
+		UserSignUpDTO data = new UserSignUpDTO("username123", "password123");
+
+		when(userRepository.existsByUsername(data.username())).thenReturn(false);
+		when(roleRepository.findByName("user")).thenReturn(Optional.empty());
+
+		assertThrows(ResourceNotFoundException.class, () -> userService.create(data));
 	}
 
 	@Test
